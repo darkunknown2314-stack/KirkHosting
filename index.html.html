@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIRKHOST | Premium VPS & EUP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Inter:wght@400;700;900&display=swap');
+        body { background: #020205; color: #fff; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .card { transition: 0.4s ease; border-radius: 24px; border: 1px solid rgba(255,255,255,0.05); background: #080812; height: 100%; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+        .vps-card:hover { border-color: #00d2ff; }
+        .eup-card:hover { border-color: #ff00ff; }
+        .spec-box { background: rgba(255, 255, 255, 0.03); border-radius: 12px; padding: 12px; margin: 15px 0; }
+        .nav-btn { position: relative; padding: 10px 20px; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 0.8rem; transition: 0.3s; }
+        .nav-btn::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px; background: #3b82f6; transition: 0.3s; transform: translateX(-50%); }
+        .nav-btn:hover::after { width: 80%; }
+        .checkout-sidebar { background: #050508; width: 100%; max-width: 500px; z-index: 1000; transition: 0.5s; position: fixed; right: 0; top: 0; height: 100%; }
+        .input-style { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 12px 16px; border-radius: 12px; outline: none; width: 100%; color: white; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <header class="fixed w-full z-50 glass py-4 px-8 flex justify-between items-center">
+        <div class="flex items-center gap-12">
+            <h1 class="text-3xl font-cyber font-black text-blue-400 italic">KIRK<span class="text-white">HOST</span></h1>
+            <nav class="hidden md:flex gap-4">
+                <a href="#vps-section" class="nav-btn text-gray-300 hover:text-white">VPS Serverer</a>
+                <a href="#eup-section" class="nav-btn text-gray-300 hover:text-white">EUP Keys</a>
+            </nav>
+        </div>
+        <button onclick="toggleCart()" class="bg-blue-600 hover:bg-blue-500 px-6 py-2 rounded-full font-black text-xs transition uppercase tracking-tighter shadow-lg">
+            KURV (<span id="cart-count">0</span>)
+        </button>
+    </header>
+
+    <section id="vps-section" class="pt-44 pb-12 text-center">
+        <h2 class="text-6xl font-black italic mb-4 uppercase tracking-tighter">PREMIUM <span class="text-blue-400">VPS</span></h2>
+        <p class="text-gray-400 uppercase text-xs tracking-[0.3em] font-bold italic">Lyn hurtige servere med NVMe SSD</p>
+    </section>
+    
+    <section class="py-10 px-6 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+        <div id="vps-container" class="contents"></div>
+    </section>
+
+    <section id="eup-section" class="pt-20 pb-12 text-center">
+        <h2 class="text-6xl font-black italic mb-4 uppercase tracking-tighter">ELITE <span class="text-pink-500">EUP KEYS</span></h2>
+        <p class="text-gray-400 uppercase text-xs tracking-[0.3em] font-bold italic">FiveM Infrastructure Keys</p>
+    </section>
+
+    <section class="py-10 px-6 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-32">
+        <div id="eup-container" class="contents"></div>
+    </section>
+
+    <div id="cartSide" class="checkout-sidebar translate-x-full overflow-y-auto p-8 md:p-12 shadow-2xl border-l border-white/5">
+        <div class="flex justify-between items-center mb-10">
+            <h2 class="text-3xl font-black italic uppercase">Din Kurv</h2>
+            <button onclick="toggleCart()" class="text-4xl text-gray-500 hover:text-white transition">&times;</button>
+        </div>
+        <div id="cartItems" class="space-y-4 mb-10"></div>
+        <div class="space-y-4">
+            <input type="text" id="fName" placeholder="Dit Navn" class="input-style">
+            <input type="email" id="email" placeholder="E-mail" class="input-style">
+            <div class="mt-10 pt-6 border-t border-white/10">
+                <div class="flex justify-between text-3xl font-black italic mb-8"><span>TOTAL:</span><span id="total" class="text-blue-400">0 DKK</span></div>
+                <button onclick="payNow()" class="w-full bg-blue-600 py-6 rounded-2xl font-black text-xl hover:bg-blue-500 transition shadow-xl uppercase italic">Betal via PayPal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const vpsPlans = [
+            { id: 1, name: "Bronze VPS", price: 45, cpu: "2 vCores", ram: "4 GB", disk: "40 GB NVMe", net: "1 Gbps", type: 'vps' },
+            { id: 2, name: "Silver VPS", price: 85, cpu: "4 vCores", ram: "8 GB", disk: "80 GB NVMe", net: "1 Gbps", type: 'vps' },
+            { id: 3, name: "Gold VPS", price: 150, cpu: "6 vCores", ram: "16 GB", disk: "120 GB NVMe", net: "2 Gbps", type: 'vps' },
+            { id: 4, name: "Platinum VPS", price: 250, cpu: "8 vCores", ram: "32 GB", disk: "250 GB NVMe", net: "5 Gbps", type: 'vps' },
+            { id: 5, name: "Diamond VPS", price: 450, cpu: "12 vCores", ram: "64 GB", disk: "500 GB NVMe", net: "10 Gbps", type: 'vps' }
+        ];
+
+        const eupKeys = [
+            { id: 101, name: "EUP Starter", price: 35, info: "10 Slots", type: 'eup' },
+            { id: 102, name: "EUP Basic", price: 65, info: "25 Slots", type: 'eup' },
+            { id: 103, name: "EUP Pro", price: 95, info: "50 Slots", type: 'eup' },
+            { id: 104, name: "EUP Elite", price: 125, info: "100 Slots", type: 'eup' },
+            { id: 105, name: "EUP Ultimate", price: 175, info: "250 Slots", type: 'eup' },
+            { id: 106, name: "Custom Skin #1", price: 50, info: "1 Mod", type: 'eup' },
+            { id: 107, name: "Custom Skin #2", price: 75, info: "2 Mods", type: 'eup' },
+            { id: 108, name: "Police Pack", price: 110, info: "LSPD/SAHP", type: 'eup' },
+            { id: 109, name: "Medic Pack", price: 80, info: "EMS Full", type: 'eup' },
+            { id: 110, name: "Mega Bundle", price: 299, info: "Alt Inkl.", type: 'eup' }
+        ];
+
+        let cart = [];
+
+        function render() {
+            // Render VPS med Spec-box
+            document.getElementById('vps-container').innerHTML = vpsPlans.map(p => `
+                <div class="card vps-card p-6">
+                    <h3 class="font-black italic text-lg uppercase tracking-tighter text-blue-400 border-b border-white/5 pb-2">${p.name}</h3>
+                    
+                    <div class="spec-box text-[10px] space-y-2 font-bold uppercase tracking-widest text-gray-300">
+                        <div class="flex justify-between"><span>CPU:</span><span class="text-white">${p.cpu}</span></div>
+                        <div class="flex justify-between"><span>RAM:</span><span class="text-white">${p.ram}</span></div>
+                        <div class="flex justify-between"><span>Disk:</span><span class="text-white">${p.disk}</span></div>
+                        <div class="flex justify-between"><span>Net:</span><span class="text-white">${p.net}</span></div>
+                    </div>
+
+                    <div class="mt-auto flex justify-between items-center pt-4">
+                        <span class="text-xl font-black italic">${p.price},-</span>
+                        <button onclick="addToCart(${p.id}, 'vps')" class="bg-blue-600/20 text-blue-400 px-4 py-2 rounded-lg hover:bg-blue-600 hover:text-white transition font-black text-[10px] uppercase">Tilføj</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Render EUP
+            document.getElementById('eup-container').innerHTML = eupKeys.map(k => `
+                <div class="card eup-card p-6">
+                    <h3 class="font-black italic text-lg uppercase tracking-tighter text-pink-400 border-b border-white/5 pb-2">${k.name}</h3>
+                    <div class="spec-box text-center">
+                        <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest"><i class="fas fa-key mr-2"></i>${k.info}</p>
+                    </div>
+                    <div class="mt-auto flex justify-between items-center pt-4">
+                        <span class="text-xl font-black italic">${k.price},-</span>
+                        <button onclick="addToCart(${k.id}, 'eup')" class="bg-pink-600/20 text-pink-400 px-4 py-2 rounded-lg hover:bg-pink-600 hover:text-white transition font-black text-[10px] uppercase">Tilføj</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id, type) {
+            const list = type === 'vps' ? vpsPlans : eupKeys;
+            const item = list.find(x => x.id === id);
+            cart.push(item);
+            updateUI();
+            toggleCart(true);
+        }
+
+        function updateUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            document.getElementById('cartItems').innerHTML = cart.map((p, i) => `
+                <div class="bg-white/5 p-4 rounded-xl flex justify-between items-center text-xs">
+                    <span class="font-black italic uppercase">${p.name}</span>
+                    <button onclick="remove(${i})" class="text-red-500"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+            const total = cart.reduce((s, p) => s + p.price, 0);
+            document.getElementById('total').innerText = total + " DKK";
+        }
+
+        function remove(i) { cart.splice(i, 1); updateUI(); }
+        function toggleCart(open = null) {
+            const el = document.getElementById('cartSide');
+            if(open === true) el.classList.remove('translate-x-full');
+            else el.classList.toggle('translate-x-full');
+        }
+
+        function payNow() {
+            if(cart.length === 0) return alert("Kurven er tom!");
+            const total = cart.reduce((s, p) => s + p.price, 0);
+            window.open(`https://paypal.me/IzzetIsha/${total}`, '_blank');
+        }
+
+        render();
+    </script>
+</body>
+</html>
